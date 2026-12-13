@@ -1,0 +1,29 @@
+name: Deploy to esref.xyz
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency: deploy
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::340925016843:role/esref-site-deploy
+          aws-region: eu-west-1
+      - name: Sync to S3
+        run: |
+          aws s3 sync . s3://esref.xyz \
+            --exclude ".git/*" --exclude ".github/*" --exclude ".gitignore" \
+            --exclude "README.md" --exclude "LICENSE.txt"
+      - name: Invalidate CloudFront
+        run: aws cloudfront create-invalidation --distribution-id E1BXV3QO99A48O --paths "/*"
