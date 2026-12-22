@@ -15,8 +15,8 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: aws-actions/configure-aws-credentials@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
         with:
           role-to-assume: arn:aws:iam::340925016843:role/esref-site-deploy
           aws-region: eu-west-1
@@ -24,6 +24,7 @@ jobs:
         run: |
           aws s3 sync . s3://esref.xyz \
             --exclude ".git/*" --exclude ".github/*" --exclude ".gitignore" \
-            --exclude "README.md" --exclude "LICENSE.txt"
+            --exclude "README.md" --exclude "LICENSE.txt" --exclude "assets/sass/*" \
+            --cache-control "public, max-age=3600"
       - name: Invalidate CloudFront
         run: aws cloudfront create-invalidation --distribution-id E1BXV3QO99A48O --paths "/*"
